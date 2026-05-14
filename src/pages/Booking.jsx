@@ -1,189 +1,200 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import api from "../api/api";
 
 function Booking() {
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedServices, setSelectedServices] = useState([]);
-  const [selectedStaff, setSelectedStaff] = useState("");
-  const [selectedDate, setSelectedDate] = useState("");
-  const [snackbar, setSnackbar] = useState("");
+  const [services, setServices] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const services = {
-    Hair: [
-      { name: "Cut & Styling", price: 25 },
-      { name: "Balayage", price: 60 },
-      { name: "Highlights", price: 80 },
-    ],
-    Skincare: [
-      { name: "Facial", price: 40 },
-      { name: "Anti-aging", price: 70 },
-      { name: "Glow Treatment", price: 50 },
-    ],
-    Spa: [
-      { name: "Massage", price: 35 },
-      { name: "Aromatherapy", price: 45 },
-    ],
-    Nails: [
-      { name: "Manicure", price: 20 },
-      { name: "Pedicure", price: 25 },
-      { name: "Nail Art", price: 30 },
-    ],
-    Botox: [
-      { name: "Botox Treatment", price: 120 },
-      { name: "Lip Fillers", price: 150 },
-      { name: "Face Contouring", price: 180 },
-    ],
-    Laser: [
-      { name: "Laser Hair Removal", price: 90 },
-      { name: "Waxing", price: 40 },
-      { name: "Skin Rejuvenation", price: 110 },
-    ],
-    Makeup: [
-      { name: "Bridal Makeup", price: 100 },
-      { name: "Evening Look", price: 60 },
-      { name: "HD Makeup", price: 80 },
-    ],
-    Tattoo: [
-      { name: "Custom Tattoo Design", price: 200 },
-      { name: "Small Tattoo", price: 80 },
-      { name: "Cover-up Tattoo", price: 150 },
-    ],
-    Piercing: [
-      { name: "Ear Piercing", price: 30 },
-      { name: "Nose Piercing", price: 40 },
-      { name: "Body Piercing", price: 60 },
-    ],
-    "Fat Freezing": [
-      { name: "Cryolipolysis", price: 250 },
-      { name: "Body Sculpting", price: 200 },
-      { name: "Fat Reduction Session", price: 180 },
-    ],
+  const [form, setForm] = useState({
+    customer_name: "",
+    phone: "",
+    email: "",
+    service_id: "",
+    booking_date: "",
+    booking_time: "",
+    notes: ""
+  });
+
+  
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [servicesRes, bookingsRes] = await Promise.all([
+          api.get("/services"),
+          api.get("/bookings")
+        ]);
+
+        setServices(Array.isArray(servicesRes.data) ? servicesRes.data : []);
+        setBookings(Array.isArray(bookingsRes.data) ? bookingsRes.data : []);
+      } catch (err) {
+        console.log(err);
+        setError("Failed to load data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const toggleService = (service) => {
-    const exists = selectedServices.find((s) => s.name === service.name);
+  const submit = async (e) => {
+    e.preventDefault();
 
-    if (exists) {
-      setSelectedServices(selectedServices.filter((s) => s.name !== service.name));
-    } else {
-      setSelectedServices([...selectedServices, service]);
+    try {
+      await api.post("/bookings", form);
+      alert("Booking submitted successfully");
+
+      // refresh bookings after submit
+      const res = await api.get("/bookings");
+      setBookings(Array.isArray(res.data) ? res.data : []);
+
+      setForm({
+        customer_name: "",
+        phone: "",
+        email: "",
+        service_id: "",
+        booking_date: "",
+        booking_time: "",
+        notes: ""
+      });
+    } catch (err) {
+      console.log(err);
+      alert("Booking failed");
     }
   };
 
-  const total = selectedServices.reduce((sum, s) => sum + s.price, 0);
-
-  const showSnackbar = (msg) => {
-    setSnackbar(msg);
-    setTimeout(() => setSnackbar(""), 3000);
-  };
-
-  const handleConfirm = () => {
-    if (!selectedCategory || selectedServices.length === 0 || !selectedStaff || !selectedDate) {
-      showSnackbar("⚠ Please complete all booking fields");
-      return;
-    }
-
-    showSnackbar(`✅ Booking Confirmed - Total $${total}`);
-
-    setSelectedCategory("");
-    setSelectedServices([]);
-    setSelectedStaff("");
-    setSelectedDate("");
-  };
+  if (loading) return <h3>Loading...</h3>;
+  if (error) return <h3>{error}</h3>;
 
   return (
     <div className="page-overlay">
 
-      <h1 className="title">BOOK YOUR APPOINTMENT</h1>
-
-      <div className="booking-grid">
-
-        {/* CATEGORY */}
-        <div className="card">
-          <h4>Select Category</h4>
-
-          {Object.keys(services).map((cat) => (
-            <button
-              key={cat}
-              className={`btn ${selectedCategory === cat ? "active-btn" : ""}`}
-              onClick={() => {
-                setSelectedCategory(cat);
-                setSelectedServices([]);
-              }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {}
-        <div className="card">
-          <h4>Select Services</h4>
-
-          {!selectedCategory && <p>Please select category first</p>}
-
-          {selectedCategory &&
-            services[selectedCategory].map((srv) => {
-              const selected = selectedServices.find((s) => s.name === srv.name);
-
-              return (
-                <button
-                  key={srv.name}
-                  className={`btn ${selected ? "active-btn" : ""}`}
-                  onClick={() => toggleService(srv)}
-                >
-                  {srv.name} — ${srv.price}
-                </button>
-              );
-            })}
-        </div>
-
-        {}
-        <div className="card">
-          <h4>Select Staff</h4>
-
-          {["Sarah", "Alex", "Emily"].map((staff) => (
-            <button
-              key={staff}
-              className={`btn ${selectedStaff === staff ? "active-btn" : ""}`}
-              onClick={() => setSelectedStaff(staff)}
-            >
-              {staff}
-            </button>
-          ))}
-        </div>
-
-        {}
-        <div className="card">
-          <h4>Select Date</h4>
-
-          <input
-            type="date"
-            className="form-control"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-          />
-        </div>
-
-      </div>
+      <h2 className="title">Booking System</h2>
 
       {}
-      <div className="card summary-box">
-        <h3>Booking Summary</h3>
+      <form className="card" onSubmit={submit}>
 
-        <p><b>Category:</b> {selectedCategory || "Not selected"}</p>
-        <p><b>Services:</b> {selectedServices.length ? selectedServices.map(s => s.name).join(", ") : "Not selected"}</p>
-        <p><b>Total:</b> ${total}</p>
-        <p><b>Staff:</b> {selectedStaff || "Not selected"}</p>
-        <p><b>Date:</b> {selectedDate || "Not selected"}</p>
-      </div>
+        <input
+          className="form-control"
+          name="customer_name"
+          placeholder="Full Name"
+          value={form.customer_name}
+          onChange={handleChange}
+          required
+        />
 
-      <div style={{ textAlign: "center", marginTop: "30px" }}>
-        <button className="btn" onClick={handleConfirm}>
-          Confirm Booking
+        <input
+          className="form-control"
+          name="phone"
+          placeholder="Phone"
+          value={form.phone}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          className="form-control"
+          name="email"
+          placeholder="Email"
+          value={form.email}
+          onChange={handleChange}
+          required
+        />
+
+        <select
+          className="form-control"
+          name="service_id"
+          value={form.service_id}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Service</option>
+          {services.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+
+        <input
+          className="form-control"
+          type="date"
+          name="booking_date"
+          value={form.booking_date}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          className="form-control"
+          type="time"
+          name="booking_time"
+          value={form.booking_time}
+          onChange={handleChange}
+          required
+        />
+
+        <textarea
+          className="form-control"
+          name="notes"
+          placeholder="Notes"
+          value={form.notes}
+          onChange={handleChange}
+        />
+
+        <button className="btn" type="submit">
+          Book Now
         </button>
+      </form>
+
+      {}
+      <div className="summary-box">
+        <table className="booking-table">
+
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Service</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {bookings.length > 0 ? (
+              bookings.map((b) => (
+                <tr key={b.id}>
+                  <td>{b.customer_name}</td>
+                  <td>{b.phone}</td>
+
+                  <td>
+                    {services.find((s) => s.id === b.service_id)?.name ||
+                      b.service_id}
+                  </td>
+
+                  <td>{b.booking_date}</td>
+                  <td>{b.booking_time}</td>
+                  <td>{b.status}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6">No bookings found</td>
+              </tr>
+            )}
+          </tbody>
+
+        </table>
       </div>
 
-      {snackbar && <div className="snackbar">{snackbar}</div>}
     </div>
   );
 }

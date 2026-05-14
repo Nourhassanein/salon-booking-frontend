@@ -1,4 +1,15 @@
+import { useState } from "react";
 function Contact() {
+  const [snackbar, setSnackbar] = useState("");
+
+  const handleSubmit = () => {
+    setSnackbar("✅ Message Sent Successfully!");
+
+    setTimeout(() => {
+      setSnackbar("");
+    }, 3000);
+  };
+
   return (
     <div className="page-overlay">
 
@@ -11,12 +22,32 @@ function Contact() {
 
           <h3>Send Us a Message</h3>
 
-          <input type="text" placeholder="Full Name" className="form-control" />
-          <input type="email" placeholder="Email Address" className="form-control" />
-          <input type="text" placeholder="Subject" className="form-control" />
-          <textarea placeholder="Your Message" className="form-control"></textarea>
+          <input
+            type="text"
+            placeholder="Full Name"
+            className="form-control"
+          />
 
-          <button className="btn">Send Message</button>
+          <input
+            type="email"
+            placeholder="Email Address"
+            className="form-control"
+          />
+
+          <input
+            type="text"
+            placeholder="Subject"
+            className="form-control"
+          />
+
+          <textarea
+            placeholder="Your Message"
+            className="form-control"
+          ></textarea>
+
+          <button className="btn" onClick={handleSubmit}>
+            Send Message
+          </button>
 
         </div>
 
@@ -35,7 +66,7 @@ function Contact() {
 
         </div>
 
-        {/* HOURS */}
+        {}
         <div className="card contact-info">
 
           <h3>🕒 Working Hours</h3>
@@ -45,6 +76,7 @@ function Contact() {
           <p>Sunday: Closed</p>
 
           <h3>💎 Why Visit Us?</h3>
+
           <p>
             Luxury treatments, professional staff, and relaxing atmosphere.
           </p>
@@ -52,6 +84,13 @@ function Contact() {
         </div>
 
       </div>
+
+      {}
+      {snackbar && (
+        <div className="snackbar">
+          {snackbar}
+        </div>
+      )}
 
     </div>
   );

@@ -1,60 +1,32 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import api from "../api/api";
 function Services() {
+
   const navigate = useNavigate();
 
-  const services = [
-    {
-      title: "Hair",
-      items: ["Cut & Styling", "Color Artistry", "Highlights"],
-      img: "/images/hair.jpg",
-    },
-    {
-      title: "Skincare",
-      items: ["Facials", "Anti-aging", "Glow Treatment"],
-      img: "/images/facial.jpg",
-    },
-    {
-      title: "Botox & Fillers",
-      items: ["Botox Treatment", "Lip Fillers", "Face Contouring"],
-      img: "/images/botox.jpg",
-    },
-    {
-      title: "Spa",
-      items: ["Massage", "Aromatherapy", "Relaxation Therapy"],
-      img: "/images/spa.jpg",
-    },
-    {
-      title: "Nails",
-      items: ["Manicure", "Pedicure", "Nail Art"],
-      img: "/images/nails.jpg",
-    },
-    {
-      title: "Makeup",
-      items: ["Bridal Makeup", "Evening Look", "HD Makeup"],
-      img: "/images/makeup.jpg",
-    },
-    {
-      title: "Tattoo",
-      items: ["Custom Tattoo Design", "Small Tattoos", "Cover-ups"],
-      img: "/images/tattoo.jpg",
-    },
-    {
-      title: "Piercing",
-      items: ["Ear Piercing", "Nose Piercing", "Body Piercing"],
-      img: "/images/piercing.jpg",
-    },
-    {
-      title: "Fat Freezing",
-      items: ["Cryolipolysis", "Body Sculpting", "Fat Reduction"],
-      img: "/images/fatfreezing.jpg",
-    },
-    {
-  title: "Laser & Waxing",
-  items: ["Laser Hair Removal", "Full Body Wax", "Skin Rejuvenation"],
-  img: "/images/laser.jpg",
-  },
-  ];
+  const [services, setServices] = useState([]);
+
+  useEffect(() => {
+
+    api.get("/services")
+      .then((res) => setServices(res.data))
+      .catch((err) => console.log(err));
+
+  }, []);
+
+ 
+  const groupedServices = services.reduce((acc, service) => {
+
+    if (!acc[service.category]) {
+      acc[service.category] = [];
+    }
+
+    acc[service.category].push(service);
+
+    return acc;
+
+  }, {});
 
   return (
     <div className="page-overlay">
@@ -63,36 +35,84 @@ function Services() {
 
       <div className="services-grid">
 
-        {services.map((service, index) => (
-          <div className="card service-card" key={index}>
+        {Object.entries(groupedServices).map(([category, items]) => (
+
+          <div className="card service-card" key={category}>
 
             <img
-              src={service.img}
-              alt={service.title}
+              src={items[0].image}
+              alt={category}
               className="service-img"
             />
 
             <div>
-              <h3>{service.title}</h3>
 
-              {service.items.map((item, i) => (
-                <p key={i}>• {item}</p>
+              <h3>{category}</h3>
+
+              {items.map((service) => (
+
+                <div
+                  key={service.id}
+                  style={{
+                    marginBottom: "18px",
+                    paddingBottom: "15px",
+                    borderBottom: "1px solid rgba(255,255,255,0.15)",
+                  }}
+                >
+
+                  <h5
+                    style={{
+                      fontWeight: "600",
+                      marginBottom: "6px",
+                    }}
+                  >
+                    {service.name}
+                  </h5>
+
+                  <p
+                    style={{
+                      opacity: "0.85",
+                      marginBottom: "8px",
+                      lineHeight: "1.6",
+                    }}
+                  >
+                    {service.description}
+                  </p>
+
+                  <p style={{ marginBottom: "5px" }}>
+                    ⏱ Duration: {service.duration} min
+                  </p>
+
+                  <p
+                    style={{
+                      color: "#f5d6a0",
+                      fontWeight: "600",
+                    }}
+                  >
+                    💲 ${service.price}
+                  </p>
+
+                </div>
+
               ))}
+
+              <div style={{ textAlign: "center", marginTop: "20px" }}>
+
+                <button
+                  className="btn"
+                  onClick={() => navigate("/booking")}
+                >
+                  Book Appointment
+                </button>
+
+              </div>
 
             </div>
 
           </div>
+
         ))}
 
-      </div>
-
-      <div style={{ textAlign: "center", marginTop: "40px" }}>
-        <button
-          className="btn"
-          onClick={() => navigate("/booking")}
-        >
-          Book Appointment
-        </button>
       </div>
 
     </div>
