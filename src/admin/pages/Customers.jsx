@@ -109,7 +109,7 @@ function Customers() {
               <th>ID</th>
               <th>Name</th>
               <th>Email</th>
-              <th>Phone</th>
+              <th>Role</th>
             </tr>
           </thead>
 
@@ -119,7 +119,7 @@ function Customers() {
                 <td>{c.id}</td>
                 <td>{c.name}</td>
                 <td>{c.email}</td>
-                <td>{c.phone}</td>
+                <td>{c.role}</td>
               </tr>
             ))}
           </tbody>

@@ -4,16 +4,11 @@ import api from "../../api/api";
 function AdminBookings() {
 
   const [bookings, setBookings] = useState([]);
-  const [showForm, setShowForm] = useState(false);
 
-  const [form, setForm] = useState({
-    customer_name: "",
-    phone: "",
-    email: "",
-    service_id: "",
-    booking_date: "",
-    booking_time: "",
-    notes: ""
+  const [snackbar, setSnackbar] = useState({
+    show: false,
+    message: "",
+    type: ""
   });
 
   useEffect(() => {
@@ -26,44 +21,77 @@ function AdminBookings() {
       .catch((err) => console.log(err));
   };
 
-  const updateStatus = async (id, status) => {
-    await api.put(`/admin/bookings/${id}`, { status });
-    load();
-  };
+  const showSnackbar = (message, type) => {
 
-  const deleteBooking = async (id) => {
-    await api.delete(`/admin/bookings/${id}`);
-    load();
-  };
+    setSnackbar({
+      show: true,
+      message,
+      type
+    });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const addBooking = async () => {
-    try {
-      await api.post("/bookings", form);
-      setShowForm(false);
-      setForm({
-        customer_name: "",
-        phone: "",
-        email: "",
-        service_id: "",
-        booking_date: "",
-        booking_time: "",
-        notes: ""
+    setTimeout(() => {
+      setSnackbar({
+        show: false,
+        message: "",
+        type: ""
       });
+    }, 3000);
+
+  };
+
+  const updateStatus = async (id, status) => {
+
+    try {
+
+      await api.put(`/admin/bookings/${id}`, { status });
+
       load();
+
+      if (status === "confirmed") {
+        showSnackbar("Booking confirmed successfully", "success");
+      }
+
+      if (status === "cancelled") {
+        showSnackbar("Booking cancelled successfully", "danger");
+      }
+
+      if (status === "pending") {
+        showSnackbar("Booking changed to pending", "pending");
+      }
+
     } catch (err) {
       console.log(err);
     }
+
+  };
+
+  const deleteBooking = async (id) => {
+
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this booking?"
+    );
+
+    if (!confirmDelete) return;
+
+    try {
+
+      await api.delete(`/admin/bookings/${id}`);
+
+      load();
+
+      showSnackbar("Booking deleted successfully", "danger");
+
+    } catch (err) {
+      console.log(err);
+    }
+
   };
 
   return (
     <div className="page-overlay">
 
-      {}
       <style>{`
+
         .page-overlay {
           min-height: 100vh;
           padding: 100px 40px 40px 280px;
@@ -76,11 +104,6 @@ function AdminBookings() {
           font-size: 40px;
           margin-bottom: 20px;
           color: #f5d6a0;
-        }
-
-        .add-btn {
-          display: block;
-          margin: 0 auto 20px;
         }
 
         .booking-table {
@@ -112,6 +135,7 @@ function AdminBookings() {
           border-radius: 6px;
           cursor: pointer;
           font-weight: 600;
+          transition: 0.3s;
         }
 
         .success {
@@ -124,51 +148,85 @@ function AdminBookings() {
           color: white;
         }
 
+        .pending-btn {
+          background: #f1c40f;
+          color: black;
+        }
+
         .table-btn:hover {
           opacity: 0.8;
         }
+        .status {
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: bold;
+          text-transform: capitalize;
+        }
 
-        /* MODAL */
-        .modal {
+        .confirmed-status {
+          background: rgba(46,204,113,0.2);
+          color: #2ecc71;
+        }
+
+        .cancelled-status {
+          background: rgba(231,76,60,0.2);
+          color: #ff7675;
+        }
+
+        .pending-status {
+          background: rgba(241,196,15,0.2);
+          color: #f1c40f;
+        }
+        .snackbar {
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: rgba(0,0,0,0.6);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 999;
+          bottom: 30px;
+          right: 30px;
+          padding: 14px 22px;
+          border-radius: 10px;
+          color: white;
+          font-weight: 600;
+          z-index: 9999;
+          animation: fadeIn 0.3s ease;
         }
 
-        .modal-content {
-          background: white;
-          padding: 20px;
-          border-radius: 12px;
-          width: 400px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
+        .snackbar.success {
+          background: #2ecc71;
         }
 
-        .modal-content input,
-        .modal-content textarea {
-          padding: 8px;
-          border-radius: 6px;
-          border: 1px solid #ccc;
+        .snackbar.danger {
+          background: #e74c3c;
         }
+
+        .snackbar.pending {
+          background: #f1c40f;
+          color: black;
+        }
+
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
       `}</style>
 
       {}
+
+      {snackbar.show && (
+        <div className={`snackbar ${snackbar.type}`}>
+          {snackbar.message}
+        </div>
+      )}
+
       <h1 className="title">Bookings</h1>
 
-      {}
-      <button className="btn add-btn" onClick={() => setShowForm(true)}>
-        + Add Booking
-      </button>
-
-      {}
       <table className="booking-table">
 
         <thead>
@@ -183,69 +241,64 @@ function AdminBookings() {
         </thead>
 
         <tbody>
+
           {bookings.map((b) => (
+
             <tr key={b.id}>
 
               <td>{b.customer_name}</td>
+
               <td>{b.service_name}</td>
+
               <td>{b.booking_date}</td>
+
               <td>{b.booking_time}</td>
-              <td>{b.status}</td>
 
               <td>
-                <button className="table-btn success"
+                <span className={`status ${b.status}-status`}>
+                  {b.status}
+                </span>
+              </td>
+
+              <td>
+
+                <button
+                  className="table-btn success"
                   onClick={() => updateStatus(b.id, "confirmed")}
                 >
                   Confirm
                 </button>
 
-                <button className="table-btn danger"
+                <button
+                  className="table-btn pending-btn"
+                  onClick={() => updateStatus(b.id, "pending")}
+                >
+                  Pending
+                </button>
+
+                <button
+                  className="table-btn danger"
                   onClick={() => updateStatus(b.id, "cancelled")}
                 >
                   Cancel
                 </button>
 
-                <button className="table-btn danger"
+                <button
+                  className="table-btn danger"
                   onClick={() => deleteBooking(b.id)}
                 >
                   Delete
                 </button>
+
               </td>
 
             </tr>
+
           ))}
+
         </tbody>
 
       </table>
-
-      {}
-      {showForm && (
-        <div className="modal">
-
-          <div className="modal-content">
-
-            <h3>Add Booking</h3>
-
-            <input name="customer_name" placeholder="Name" onChange={handleChange} />
-            <input name="phone" placeholder="Phone" onChange={handleChange} />
-            <input name="email" placeholder="Email" onChange={handleChange} />
-            <input name="service_id" placeholder="Service ID" onChange={handleChange} />
-            <input type="date" name="booking_date" onChange={handleChange} />
-            <input type="time" name="booking_time" onChange={handleChange} />
-            <textarea name="notes" placeholder="Notes" onChange={handleChange} />
-
-            <button className="btn" onClick={addBooking}>
-              Save
-            </button>
-
-            <button className="btn" onClick={() => setShowForm(false)}>
-              Cancel
-            </button>
-
-          </div>
-
-        </div>
-      )}
 
     </div>
   );

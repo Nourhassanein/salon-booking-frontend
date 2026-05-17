@@ -98,7 +98,6 @@ function Admin() {
           <h2>{stats.confirmedBookings}</h2>
           <p>Confirmed</p>
         </div>
-
       </div>
 
     </div>

@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 export default function Sidebar() {
   return (
     <>
-      {}
       <style>{`
         .sidebar {
           width: 240px;
@@ -61,7 +60,6 @@ export default function Sidebar() {
         }
       `}</style>
 
-      {}
       <div className="sidebar">
 
         <h3>Glow Salon</h3>
@@ -77,8 +75,13 @@ export default function Sidebar() {
         <NavLink to="/admin/bookings" className="nav-link">
           📅 Bookings
         </NavLink>
-
         {}
+        <NavLink to="/admin/schedules" className="nav-link">
+          ⏰ Schedules
+        </NavLink>
+         <NavLink to="/admin/contact" className="nav-link">
+         ✉ Contact Inbox
+        </NavLink>
         <NavLink to="/admin/customers" className="nav-link">
           👤 Customers
         </NavLink>
